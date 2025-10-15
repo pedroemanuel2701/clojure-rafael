@@ -1,0 +1,44 @@
+(ns sistema-notas.core)
+
+(defn classificar-nota [nota]
+  (cond
+    (>= nota 90) "A"
+    (>= nota 80) "B"
+    (>= nota 70) "C"
+    (>= nota 60) "D"
+    :else "F"))
+
+(defn leitura-alunos [qtd]
+  (loop [i 1
+         total-nota 0
+         aprovados 0]
+    (if (> i qtd)
+      ;; Retorna média e aprovados
+      {:media (/ total-nota qtd)
+       :aprovados aprovados}
+      (let [_ (print (str "Nome do aluno " i ": ")) 
+            nome (clojure.string/trim (read-line))
+            _ (print "Nota: ") 
+            nota (Integer/parseInt (read-line))
+            conceito (classificar-nota nota)
+            aprovados-atualizados (if (>= nota 60) (inc aprovados) aprovados)]
+        (println (format "%s - Conceito: %s" nome conceito))
+        (recur (inc i) (+ total-nota nota) aprovados-atualizados)))))
+
+(defn desempenho-geral [media]
+  (if (>= media 80)
+    "Turma excelente!"
+    (if (>= media 60)
+      "Bom desempenho!"
+      "É necessário melhorar!")))
+
+(defn -main []
+  (print "Quantos alunos na turma? ")
+  (flush)
+  (let [qtd (Integer/parseInt (read-line))
+        resultados (leitura-alunos qtd)
+        media (:media resultados)
+        aprovados (:aprovados resultados)]
+    (println (format "\nMédia da turma: %.1f" media))
+    (println (format "Aprovados: %d" aprovados))
+    (println (str "Desempenho geral: " (desempenho-geral media)))))
